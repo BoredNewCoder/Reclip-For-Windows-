@@ -497,7 +497,7 @@ def start_download():
 
     cutoff = time.time() - 3600
     with jobs_lock:
-        for jid in [k for k, v in jobs.items() if v.get("created", time.time()) < cutoff]:
+        for jid in [k for k, v in jobs.items() if v.get("status") in ("done", "error", "cancelled") and v.get("created", time.time()) < cutoff]:
             jobs.pop(jid, None)
 
         while True:
@@ -566,6 +566,8 @@ def pause_download(job_id):
         job = jobs.get(job_id)
         if not job:
             return jsonify({"error": "Job not found"}), 404
+        if job["status"] not in ("downloading", "paused"):
+            return jsonify({"error": "Only a running download can be paused"}), 400
         proc = job.get("proc")
         job["status"] = "paused"
     if proc:
