@@ -47,6 +47,7 @@ blank for the whole video; fill one or both to grab just a section:
 
 - Formats accepted: `90` (seconds), `1:30` (mm:ss), or `1:02:03` (hh:mm:ss)
 - Start only → from that point to the end · End only → from the beginning to that point
+- Negative or non-number times (such as `-5`, `inf`, `nan`) are rejected with an error
 - Cuts are frame-accurate (`--force-keyframes-at-cuts`)
 - Works for MP4 **and** MP3 · clipped files get a ` [clip]` name suffix
 

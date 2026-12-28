@@ -1,6 +1,7 @@
 import os
 import sys
 import uuid
+import math
 import glob
 import json
 import shutil
@@ -81,9 +82,12 @@ def parse_timecode(v):
         raise ValueError(f"bad timecode: {v!r}")
     total = 0.0
     for p in parts:
-        total = total * 60 + float(p)
-    if total < 0:
-        raise ValueError("timecode cannot be negative")
+        component = float(p)
+        if not math.isfinite(component) or component < 0:
+            raise ValueError("invalid timecode component")
+        total = total * 60 + component
+    if not math.isfinite(total):
+        raise ValueError("timecode too large")
     return total
 
 
