@@ -19,7 +19,7 @@ First run downloads everything automatically (~80MB). Your browser opens when re
 
 ## Usage
 
-1. Paste one or more URLs into the input box
+1. Paste one or more URLs into the input box (they must start with `http://` or `https://`)
 2. Choose **MP4** (video) or **MP3** (audio)
 3. *(optional)* Toggle **Subtitles (EN)**, pick a **Codec** preference
 4. Click **Fetch** — shows available formats with quality, codec, and file size

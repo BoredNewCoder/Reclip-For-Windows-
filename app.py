@@ -57,6 +57,10 @@ _WIN_RESERVED = {"CON", "PRN", "AUX", "NUL"} \
     | {f"COM{i}" for i in range(1, 10)} | {f"LPT{i}" for i in range(1, 10)}
 
 
+def is_web_url(url):
+    return isinstance(url, str) and re.match(r"(?i)https?://[^\s/]", url) is not None
+
+
 def base_cmd(impersonate=False):
     cmd = YTDLP + ["--no-playlist",
                    "--retries", "50", "--fragment-retries", "50", "--retry-sleep", "5"]
@@ -190,7 +194,7 @@ def run_download(job_id, url, format_choice, format_id, sponsorblock=False, resu
         if codec in _CODEC_SORT:
             cmd += ["-S", _CODEC_SORT[codec]]
 
-    cmd.append(url)
+    cmd += ["--", url]
 
     # Wait for a concurrency slot. The job shows as "queued" while it blocks here.
     with jobs_lock:
@@ -374,9 +378,11 @@ def get_info():
     url = data.get("url", "").strip()
     if not url:
         return jsonify({"error": "No URL provided"}), 400
+    if not is_web_url(url):
+        return jsonify({"error": "Use a web address that starts with http:// or https://"}), 400
 
     impersonate = data.get("impersonate", False)
-    cmd = base_cmd(impersonate=impersonate) + ["-j", url]
+    cmd = base_cmd(impersonate=impersonate) + ["-j", "--", url]
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
         if result.returncode != 0:
@@ -475,6 +481,8 @@ def start_download():
 
     if not url:
         return jsonify({"error": "No URL provided"}), 400
+    if not is_web_url(url):
+        return jsonify({"error": "Use a web address that starts with http:// or https://"}), 400
 
     try:
         clip_start = parse_timecode(data.get("clip_start"))
